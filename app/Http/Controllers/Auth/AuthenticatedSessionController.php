@@ -8,6 +8,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\LoginAlertEmail;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -27,6 +29,9 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+
+        $user = $request->user();
+        Mail::to($user->email)->send(new LoginAlertEmail($user));
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
